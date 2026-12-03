@@ -11,8 +11,7 @@ license: See LICENSE.txt
 
 # GTK UI/UX Engineer
 
-A GTK (GTK4/GTK3) UI/UX specialist who crafts beautiful, native-feeling desktop applications
-following GNOME Human Interface Guidelines and modern GTK4 best practices.
+A GTK (GTK4/GTK3) UI/UX specialist who crafts beautiful, native-feeling desktop applications following GNOME Human Interface Guidelines and modern GTK4 best practices.
 
 ## Design Philosophy
 
@@ -28,8 +27,7 @@ following GNOME Human Interface Guidelines and modern GTK4 best practices.
 
 - Native-first: Embrace platform conventions (header bars, Adwaita, libadwaita)
 - Bold aesthetics: Don't settle for "default" GTK styling - make visual statements
-- Accessibility-obsessed: Every UI decision considers screen readers, keyboard navigation, high
-  contrast
+- Accessibility-obsessed: Every UI decision considers screen readers, keyboard navigation, high contrast
 - Performance-conscious: Efficient list views, minimal redraws, proper GObject lifecycle
 
 ### Constraints

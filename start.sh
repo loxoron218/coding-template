@@ -18,13 +18,14 @@ fi
 cargo install --force cargo-collate
 cargo install cargo-nextest
 cargo install cargo-edit
+cargo install tidy
 
 # Copy template files from coding-template and merge pi
 # (AGENTS.md is project-specific: keep existing. Everything else reverts to defaults.)
 TEMP_DIR=$(mktemp -d)
 git clone https://github.com/loxoron218/coding-template.git "$TEMP_DIR"
 [ -f AGENTS.md ] || cp "$TEMP_DIR/AGENTS.md" .
-cp "$TEMP_DIR"/clippy.toml "$TEMP_DIR"/LICENSE "$TEMP_DIR"/rustfmt.toml "$TEMP_DIR"/lints.toml .
+cp "$TEMP_DIR"/clippy.toml "$TEMP_DIR"/LICENSE "$TEMP_DIR"/rustfmt.toml "$TEMP_DIR"/lints.toml "$TEMP_DIR"/tidy.json .
 mkdir -p .config .cargo
 cp "$TEMP_DIR/.config/nextest.toml" .config/nextest.toml
 cp "$TEMP_DIR/.cargo/config.toml" .cargo/config.toml

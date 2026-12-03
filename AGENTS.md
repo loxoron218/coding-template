@@ -26,6 +26,7 @@ Run before committing:
 ```bash
 cargo collate # project hygiene checks (must pass before committing)
 cargo clippy --fix --allow-dirty --all-targets --all-features && cargo fmt
+tidy up   # format markdown docs
 cargo nextest run # all tests must pass before committing
 cargo bench   # benchmarks
 ```

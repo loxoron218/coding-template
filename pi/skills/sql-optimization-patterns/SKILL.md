@@ -8,8 +8,7 @@ description:
 
 # SQL Optimization Patterns
 
-Transform slow database queries into lightning-fast operations through systematic optimization,
-proper indexing, and query plan analysis.
+Transform slow database queries into lightning-fast operations through systematic optimization, proper indexing, and query plan analysis.
 
 ## When to Use This Skill
 

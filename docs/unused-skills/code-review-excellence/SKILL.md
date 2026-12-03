@@ -8,8 +8,7 @@ description:
 
 # Code Review Excellence
 
-Transform code reviews from gatekeeping to knowledge sharing through constructive feedback,
-systematic analysis, and collaborative improvement.
+Transform code reviews from gatekeeping to knowledge sharing through constructive feedback, systematic analysis, and collaborative improvement.
 
 ## When to Use This Skill
 
@@ -281,50 +280,51 @@ class User:
 // Check for TypeScript-specific issues
 
 // ❌ Using any defeats type safety
-function processData(data: any) {  // Avoid any
-    return data.value;
+function processData(data: any) {
+  // Avoid any
+  return data.value;
 }
 
 // ✅ Use proper types
 interface DataPayload {
-    value: string;
+  value: string;
 }
 function processData(data: DataPayload) {
-    return data.value;
+  return data.value;
 }
 
 // ❌ Not handling async errors
 async function fetchUser(id: string) {
-    const response = await fetch(`/api/users/${id}`);
-    return response.json();  // What if network fails?
+  const response = await fetch(`/api/users/${id}`);
+  return response.json(); // What if network fails?
 }
 
 // ✅ Handle errors properly
 async function fetchUser(id: string): Promise<User> {
-    try {
-        const response = await fetch(`/api/users/${id}`);
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-        return await response.json();
-    } catch (error) {
-        console.error('Failed to fetch user:', error);
-        throw error;
+  try {
+    const response = await fetch(`/api/users/${id}`);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
     }
+    return await response.json();
+  } catch (error) {
+    console.error("Failed to fetch user:", error);
+    throw error;
+  }
 }
 
 // ❌ Mutation of props
 function UserProfile({ user }: Props) {
-    user.lastViewed = new Date();  // Mutating prop!
-    return <div>{user.name}</div>;
+  user.lastViewed = new Date(); // Mutating prop!
+  return <div>{user.name}</div>;
 }
 
 // ✅ Don't mutate props
 function UserProfile({ user, onView }: Props) {
-    useEffect(() => {
-        onView(user.id);  // Notify parent to update
-    }, [user.id]);
-    return <div>{user.name}</div>;
+  useEffect(() => {
+    onView(user.id); // Notify parent to update
+  }, [user.id]);
+  return <div>{user.name}</div>;
 }
 ```
 
@@ -356,19 +356,19 @@ When reviewing significant changes:
 
 ```typescript
 // ❌ Poor test: Implementation detail testing
-test('increments counter variable', () => {
-    const component = render(<Counter />);
-    const button = component.getByRole('button');
-    fireEvent.click(button);
-    expect(component.state.counter).toBe(1);  // Testing internal state
+test("increments counter variable", () => {
+  const component = render(<Counter />);
+  const button = component.getByRole("button");
+  fireEvent.click(button);
+  expect(component.state.counter).toBe(1); // Testing internal state
 });
 
 // ✅ Good test: Behavior testing
-test('displays incremented count when clicked', () => {
-    render(<Counter />);
-    const button = screen.getByRole('button', { name: /increment/i });
-    fireEvent.click(button);
-    expect(screen.getByText('Count: 1')).toBeInTheDocument();
+test("displays incremented count when clicked", () => {
+  render(<Counter />);
+  const button = screen.getByRole("button", { name: /increment/i });
+  fireEvent.click(button);
+  expect(screen.getByText("Count: 1")).toBeInTheDocument();
 });
 
 // Review questions for tests:

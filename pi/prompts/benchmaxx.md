@@ -14,7 +14,13 @@ Due to the current highly-optimized state of this repository, this is a very dif
 To best accomplish innovative implementations, you **MUST** spin up 7-12 independent distinct subagents via the `subagent` tool (`op: run`, `subagent_type: Plan`, `run_in_background: true`) which can explore and evaluate different feasible hypotheses for improving the performance, usability, and security of this crate. Only have the agents return their response; do not save their full transcript to a file. Instruct them to be **very** picky, e.g.
 
 ```json
-{ "op": "run", "subagent_type": "Plan", "description": "Hypothesis: <name>", "prompt": "PROMPT", "run_in_background": true }
+{
+  "op": "run",
+  "subagent_type": "Plan",
+  "description": "Hypothesis: <name>",
+  "prompt": "PROMPT",
+  "run_in_background": true
+}
 ```
 
 You must instruct these subagents to NOT run tests/benchmarks, as they will compete for resources and not be valid. After you are done making changes, before handing off to the user, spin up the subagents again to confirm your implementation matches their hypotheses and ask for potential further areas of improvement. Keep iterating until ALL subagents are satisfied with your implementation.

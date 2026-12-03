@@ -17,8 +17,7 @@ metadata:
 
 # Python & Rust Performance Hints (Jeff Dean & Sanjay Ghemawat style)
 
-This skill packages key ideas from Abseil's **Performance Hints** document, adapted for Python and
-Rust development.
+This skill packages key ideas from Abseil's **Performance Hints** document, adapted for Python and Rust development.
 
 Use it to:
 
@@ -31,10 +30,8 @@ Use it to:
 
 - **Scope:** single-process / single-binary performance (CPU, memory, allocations, cache behavior).
 - **Do not:** change externally observable behavior unless the user explicitly agrees.
-- **Do not:** introduce undefined behavior, data races, or brittle "clever" micro-opts without
-  evidence.
-- **Default philosophy:** choose the faster alternative **when it doesn't materially harm
-  readability or complexity**; otherwise, measure first.
+- **Do not:** introduce undefined behavior, data races, or brittle "clever" micro-opts without evidence.
+- **Default philosophy:** choose the faster alternative **when it doesn't materially harm readability or complexity**; otherwise, measure first.
 
 ## When to apply
 
@@ -49,8 +46,7 @@ Use this skill when the task involves any of:
 
 ## What to ask for (minimum inputs)
 
-If you don't have enough information, ask for the smallest set that changes your recommendation
-quality:
+If you don't have enough information, ask for the smallest set that changes your recommendation quality:
 
 1. **Goal:** latency vs throughput vs memory (and the SLO if any)
 2. **Where:** hot path vs init vs test-only (and typical input sizes)
@@ -67,8 +63,7 @@ If none exists yet, proceed with _static analysis + "what to measure first"_.
 
 - **Test code:** mostly care about asymptotic complexity and test runtime.
 - **Application code:** separate **init/cold** vs **hot path**.
-- **Library code:** prefer "safe, low-complexity" performance techniques because you can't predict
-  callers.
+- **Library code:** prefer "safe, low-complexity" performance techniques because you can't predict callers.
 
 ## Step 2 — do a back-of-the-envelope estimate
 
@@ -157,8 +152,7 @@ When you can, measure to validate impact:
   - `criterion` for microbenchmarks
   - `dhat` for allocation profiling
 
-- Watch for **GIL contention** in Python: contention can lower CPU usage and hide the "real"
-  bottleneck.
+- Watch for **GIL contention** in Python: contention can lower CPU usage and hide the "real" bottleneck.
 - Watch for **async runtime overhead** in Rust: too many small tasks can hurt more than help.
 
 ## Step 4 — pick the biggest lever first

@@ -4,21 +4,14 @@ The **golden rule** of performance work:
 
 > Don't guess, measure.
 
-Rust code is often already pretty fast - don't "optimize" without evidence. Optimize only after
-finding bottlenecks.
+Rust code is often already pretty fast - don't "optimize" without evidence. Optimize only after finding bottlenecks.
 
 ### A good first steps
 
-- Use `--release` flag on you builds (might sound dummy, but it is quite common to hear people
-  complaining that their Rust code is slower than their X language code, and 99% of the time is
-  because they didn't use the `--release` flag).
+- Use `--release` flag on you builds (might sound dummy, but it is quite common to hear people complaining that their Rust code is slower than their X language code, and 99% of the time is because they didn't use the `--release` flag).
 - `$ cargo clippy -- -D clippy::perf` gives you important tips on best practices for performance.
-- [`cargo bench`](https://doc.rust-lang.org/cargo/commands/cargo-bench.html) is a cargo tool to
-  create micro-benchmarks and test different code solutions. Write a test scenario and bench you
-  solution against the original code, if your improvement is larger than 5%, might be a good
-  performance improvement.
-- [`cargo flamegraph`](https://github.com/flamegraph-rs/flamegraph) a powerful profiler for Rust
-  code. For MacOS, [samply](https://github.com/mstange/samply) might be a better DX option.
+- [`cargo bench`](https://doc.rust-lang.org/cargo/commands/cargo-bench.html) is a cargo tool to create micro-benchmarks and test different code solutions. Write a test scenario and bench you solution against the original code, if your improvement is larger than 5%, might be a good performance improvement.
+- [`cargo flamegraph`](https://github.com/flamegraph-rs/flamegraph) a powerful profiler for Rust code. For MacOS, [samply](https://github.com/mstange/samply) might be a better DX option.
 
 > #### Further reading on Benchmarking:
 >
@@ -59,18 +52,13 @@ cargo flamegraph --bench some_benchmark --features some_features -- --bench
 cargo flamegraph --example some_example --features some_features
 ```
 
-> ❗ Always run your profiles with `--release` enabled, the `--dev` flag isn't realistic as it
-> doesn't have optimizations enabled.
+> ❗ Always run your profiles with `--release` enabled, the `--dev` flag isn't realistic as it doesn't have optimizations enabled.
 
 The result will look like a flame graph where:
 
-- The `y-axis` shows the **stack depth number**. When looking at a flamegraph, the main function of
-  your program will be closer to the bottom, and the called functions will be stacked on top, with
-  the functions that they call stacked on top of them.
+- The `y-axis` shows the **stack depth number**. When looking at a flamegraph, the main function of your program will be closer to the bottom, and the called functions will be stacked on top, with the functions that they call stacked on top of them.
 
-- The `width of each box` shows the **total time that that function** is on the CPU or is part of
-  the call stack. If a function's box is wider than others, that means that it consumes more CPU per
-  execution than other functions, or that it is called more than other functions.
+- The `width of each box` shows the **total time that that function** is on the CPU or is part of the call stack. If a function's box is wider than others, that means that it consumes more CPU per execution than other functions, or that it is called more than other functions.
 
 > ❗ The **color of each box** isn't significant, and **is chosen at random**.
 
@@ -83,11 +71,7 @@ The result will look like a flame graph where:
 
 > Cloning is cheap... **until it isn't**
 
-In sections [Borrowing over Cloning](./chapter_01.md#11-borrowing-over-cloning) and
-[Important Clippy lints to respect](./chapter_02.md#23-important-clippy-lints-to-respect) we
-mentioned the impacts of cloning and the relevant clippy lint
-[`redundant_clone`](https://rust-lang.github.io/rust-clippy/master/#redundant_clone), so in this
-section we will explore a bit "when to pass ownership".
+In sections [Borrowing over Cloning](./chapter_01.md#11-borrowing-over-cloning) and [Important Clippy lints to respect](./chapter_02.md#23-important-clippy-lints-to-respect) we mentioned the impacts of cloning and the relevant clippy lint [`redundant_clone`](https://rust-lang.github.io/rust-clippy/master/#redundant_clone), so in this section we will explore a bit "when to pass ownership".
 
 - 🚨 If you really need to clone, leave it to the last moment.
 
@@ -142,12 +126,8 @@ section we will explore a bit "when to pass ownership".
   }
   ```
 - You have reference counted pointers (`Arc, Rc`).
-- You have small structs that are to big to `Copy` but as costly as `std::collections`. An example
-  is HTTP client like `hyper_util::client::legacy::Client` that cloning allows you to share the
-  connection pool.
-- You have a chained struct modifier that needs owned mutation, some **builders** require owned
-  mutation, but most custom builders can be done with
-  `pub fn with_xyz(&mut self, value: Xyz) -> &mut Self`.
+- You have small structs that are to big to `Copy` but as costly as `std::collections`. An example is HTTP client like `hyper_util::client::legacy::Client` that cloning allows you to share the connection pool.
+- You have a chained struct modifier that needs owned mutation, some **builders** require owned mutation, but most custom builders can be done with `pub fn with_xyz(&mut self, value: Xyz) -> &mut Self`.
 
 ```rust
 // Inline `HashMap` insertion extension
@@ -168,8 +148,7 @@ let validated = Validate::try_from(not_validated)?;
 
 ### When **NOT** to pass ownership?
 
-- Prefer API designs that take reference (`fn process(values: &[T])`), instead of ownership
-  (`fn process(values: Vec<T>)`).
+- Prefer API designs that take reference (`fn process(values: &[T])`), instead of ownership (`fn process(values: Vec<T>)`).
 - If you only need read access to elements, prefer `.iter` or slices:
 
 ```rust
@@ -182,9 +161,7 @@ for item in &some_vec {
 
 ### Use `Cow` for `Maybe Owned` data
 
-Sometimes you don't actually need owned data, but that is not clear from the API perspective, so
-using [`std::borrow::Cow`](https://doc.rust-lang.org/std/borrow/enum.Cow.html) is a way to
-efficiently address this case:
+Sometimes you don't actually need owned data, but that is not clear from the API perspective, so using [`std::borrow::Cow`](https://doc.rust-lang.org/std/borrow/enum.Cow.html) is a way to efficiently address this case:
 
 ```rust
 use std::borrow::Cow;
@@ -202,8 +179,7 @@ hello_greet(Cow::Owned("Naomi".to_string()));
 ### ✅ Good Practices
 
 - Keep small types (`impl Copy`, `usize`, `bool`, etc) **on the stack**.
-- Avoid passing huge types (`> 512 bytes`) by value or transferring ownership. Prefer pass by
-  reference (e.g. `&T` and `&mut T`).
+- Avoid passing huge types (`> 512 bytes`) by value or transferring ownership. Prefer pass by reference (e.g. `&T` and `&mut T`).
 - Heap allocate recursive data structures:
 
 ```rust
@@ -213,30 +189,20 @@ enum OctreeNode<T> {
 }
 ```
 
-- Return small types by value, types that implement `Copy` or a cheaply Cloned are efficient to
-  return by value (e.g. `struct Vector2 {x: f32, y: f32}`).
+- Return small types by value, types that implement `Copy` or a cheaply Cloned are efficient to return by value (e.g. `struct Vector2 {x: f32, y: f32}`).
 
 ### ❗ Be Mindful
 
-- Only use `#[inline]` when benchmark proves beneficial, Rust is already pretty good at inlining
-  **without** hints.
-- Avoid massive stack allocations, box them. Example `let buffer: Box<[u8; 65536]> = Box::new(..)`
-  would first allocate `[u8; 65536]` on the stack then box it, a non-const solution to this would be
-  `let buffer: Box<[u8]> = vec![0; 65536].into_boxed_slice()`.
-- For large `const` arrays, considering using
-  [crate smallvec](https://docs.rs/smallvec/latest/smallvec/) as it behaves like an array, but is
-  smart enough to allocate large arrays on the heap.
+- Only use `#[inline]` when benchmark proves beneficial, Rust is already pretty good at inlining **without** hints.
+- Avoid massive stack allocations, box them. Example `let buffer: Box<[u8; 65536]> = Box::new(..)` would first allocate `[u8; 65536]` on the stack then box it, a non-const solution to this would be `let buffer: Box<[u8]> = vec![0; 65536].into_boxed_slice()`.
+- For large `const` arrays, considering using [crate smallvec](https://docs.rs/smallvec/latest/smallvec/) as it behaves like an array, but is smart enough to allocate large arrays on the heap.
 
 ## 3.4 Iterators and Zero-Cost Abstractions
 
-Rust iterators are lazy, but eventually compiled away into very efficient tight loops that are only
-called when consumed. Chaining `.filter()`, `.map()`, `.rev()`, `.skip()`, `.take()`, `.collect()`
-usually doesn't cost extra and the compiler can reason well enough how to optimize them.
+Rust iterators are lazy, but eventually compiled away into very efficient tight loops that are only called when consumed. Chaining `.filter()`, `.map()`, `.rev()`, `.skip()`, `.take()`, `.collect()` usually doesn't cost extra and the compiler can reason well enough how to optimize them.
 
-- Prefer `iterators` over manual `for` loops when working with collections, the compiler can
-  optimize them better than manually doing it.
-- Calling `.iter()` only creates a **reference** to the original collection, this allows you to hold
-  multiple iterators of the same collection.
+- Prefer `iterators` over manual `for` loops when working with collections, the compiler can optimize them better than manually doing it.
+- Calling `.iter()` only creates a **reference** to the original collection, this allows you to hold multiple iterators of the same collection.
 
 #### ❗ Avoid creating intermediate collections unless it is really needed:
 

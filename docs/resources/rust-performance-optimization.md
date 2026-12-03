@@ -5,8 +5,7 @@
 - **Scope:** single-process / single-binary performance (CPU, memory, allocations, cache behavior)
 - **Do not:** change externally observable behavior unless explicitly agreed
 - **Do not:** introduce undefined behavior, data races, or brittle micro-opts without evidence
-- **Default philosophy:** choose the faster alternative **when it doesn't materially harm
-  readability or complexity**; otherwise, measure first
+- **Default philosophy:** choose the faster alternative **when it doesn't materially harm readability or complexity**; otherwise, measure first
 
 ## When to Apply
 

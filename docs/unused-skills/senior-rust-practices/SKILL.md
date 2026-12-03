@@ -10,15 +10,13 @@ description:
 
 # Senior Rust Development Practices
 
-Battle-tested patterns for Rust workspace architecture, code organization, dependencies, and testing
-that scale from prototype to production.
+Battle-tested patterns for Rust workspace architecture, code organization, dependencies, and testing that scale from prototype to production.
 
 ## Git Worktree Workflow Compliance
 
 **All coding work MUST happen in git worktrees.** Before making any code changes:
 
-1. Create a worktree:
-   `git worktree add ~/.claude/worktrees/$(basename $(pwd))/<task> -b feat/<task>`
+1. Create a worktree: `git worktree add ~/.claude/worktrees/$(basename $(pwd))/<task> -b feat/<task>`
 2. Work in that directory
 3. Use `/merge` to consolidate changes back to main
 
@@ -67,8 +65,7 @@ repo/
 - **app / service**: Wiring (DI), config, runtime, orchestration.
 - **bins**: CLI/daemon that just calls "app".
 
-**Critical rule:** If `core` imports `tokio`, `reqwest`, or `sqlx`, you've already lost the
-separation.
+**Critical rule:** If `core` imports `tokio`, `reqwest`, or `sqlx`, you've already lost the separation.
 
 ### Default to a Small Number of Crates
 
@@ -90,10 +87,10 @@ members = ["crates/*"]
 resolver = "2"
 
 [workspace.dependencies]
-anyhow = "*"  # use latest
-thiserror = "*"  # use latest
-serde = { version = "*", features = ["derive"] }  # use latest
-tokio = { version = "*", features = ["macros", "rt-multi-thread"] }  # use latest
+anyhow = "*"                                                        # use latest
+thiserror = "*"                                                     # use latest
+serde = { version = "*", features = ["derive"] }                    # use latest
+tokio = { version = "*", features = ["macros", "rt-multi-thread"] } # use latest
 ```
 
 In crate `Cargo.toml`:
@@ -208,8 +205,7 @@ Make dependency issues visible early (licenses, advisories, duplicate versions).
 
 ### Don't Use `unwrap()` in Libraries
 
-In binaries/tests it's fine (especially in test scaffolding). In libraries, return errors with
-context.
+In binaries/tests it's fine (especially in test scaffolding). In libraries, return errors with context.
 
 ## Testing Strategy That Scales
 
@@ -294,8 +290,8 @@ Add to `Cargo.toml` (use latest versions):
 
 ```toml
 [dev-dependencies]
-test-log = { version = "*", features = ["trace"] }  # use latest
-tracing-subscriber = { version = "*", features = ["env-filter"] }  # use latest
+test-log = { version = "*", features = ["trace"] }                # use latest
+tracing-subscriber = { version = "*", features = ["env-filter"] } # use latest
 ```
 
 Run tests with visible logs: `RUST_LOG=debug cargo test -- --nocapture`
@@ -336,8 +332,7 @@ cargo test --workspace --all-features
 ## Compile Times and Ergonomics
 
 - Use `resolver = "2"` and avoid unnecessary default features
-- Split "heavy" crates (like DB codegen, protobuf) into separate crates if they dominate rebuild
-  time
+- Split "heavy" crates (like DB codegen, protobuf) into separate crates if they dominate rebuild time
 - Prefer incremental-friendly patterns: fewer proc-macros, fewer generics in hot paths unless needed
 
 ## Practical Rules of Thumb

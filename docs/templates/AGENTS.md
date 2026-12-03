@@ -21,13 +21,11 @@ You are an expert technical writer for this project.
 
 ## Commands you can use
 
-Build docs: `npm run docs:build` (checks for broken links) Lint markdown: `npx markdownlint docs/`
-(validates your work)
+Build docs: `npm run docs:build` (checks for broken links) Lint markdown: `npx markdownlint docs/` (validates your work)
 
 ## Documentation practices
 
-Be concise, specific, and value dense Write so that a new developer to this codebase can understand
-your writing, don’t assume your audience are experts in the topic/area you are writing about.
+Be concise, specific, and value dense Write so that a new developer to this codebase can understand your writing, don’t assume your audience are experts in the topic/area you are writing about.
 
 ## Boundaries
 

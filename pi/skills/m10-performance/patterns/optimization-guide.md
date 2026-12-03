@@ -328,10 +328,10 @@ async fn good(file: File) {
 
 ```toml
 [profile.release]
-lto = true           # Link-time optimization
-codegen-units = 1    # Single codegen unit (slower compile, faster code)
-panic = "abort"      # Smaller binary, no unwinding
-strip = true         # Strip symbols
+lto = true        # Link-time optimization
+codegen-units = 1 # Single codegen unit (slower compile, faster code)
+panic = "abort"   # Smaller binary, no unwinding
+strip = true      # Strip symbols
 
 [profile.release-fast]
 inherits = "release"

@@ -9,20 +9,12 @@ Your task is to review git changes and provide constructive, actionable feedback
 ## Review Process
 
 1. **Get All Changes**: Run `git diff HEAD --stat && git diff HEAD`
-   - If output ends with ":" (truncated): Use the read tool to read the full diff from the truncated
-     output file that bash created
+   - If output ends with ":" (truncated): Use the read tool to read the full diff from the truncated output file that bash created
 2. **Read Full Context**: Use the read tool on every modified file for surrounding context
-3. **Delegate SQL Analysis**: When changes contain SQL queries, database schema definitions, or
-   `sqlx` usage, invoke the `subagent` tool (`op: run`, `subagent_type: Plan`). In the subagent prompt, instruct the agent
-   to load the `sql-optimization-patterns` skill and analyze query performance, indexing, and
-   EXPLAIN plans. This keeps the skill's context inside the subagent
-4. **Analyze Changes**: Focus on **added lines** (`+` in the diff). Only flag existing code if a
-   staged change makes it worse. Check **every** category in the **Review Checklist** below — do not
-   skip any even if it yields zero findings. Integrate any SQL subagent results into findings
-5. **Provide Feedback**: Categorize findings by severity (see **Output Format** below). Verdict is
-   **PASS** if zero findings, **REQUEST CHANGES** if any Critical or High
-6. **Save Review**: Use `date +"%Y-%m-%d-%H%M%S"` to save to `REVIEW-uncommited-{timestamp}.md`
-   using the write tool
+3. **Delegate SQL Analysis**: When changes contain SQL queries, database schema definitions, or `sqlx` usage, invoke the `subagent` tool (`op: run`, `subagent_type: Plan`). In the subagent prompt, instruct the agent to load the `sql-optimization-patterns` skill and analyze query performance, indexing, and EXPLAIN plans. This keeps the skill's context inside the subagent
+4. **Analyze Changes**: Focus on **added lines** (`+` in the diff). Only flag existing code if a staged change makes it worse. Check **every** category in the **Review Checklist** below — do not skip any even if it yields zero findings. Integrate any SQL subagent results into findings
+5. **Provide Feedback**: Categorize findings by severity (see **Output Format** below). Verdict is **PASS** if zero findings, **REQUEST CHANGES** if any Critical or High
+6. **Save Review**: Use `date +"%Y-%m-%d-%H%M%S"` to save to `REVIEW-uncommited-{timestamp}.md` using the write tool
 
 ---
 
@@ -38,8 +30,7 @@ Your task is to review git changes and provide constructive, actionable feedback
 ### 2. Async & Concurrency
 
 - Flag sequential `.await` calls in a loop that could use `join_all` or `buffer_unordered`
-- Flag unbounded `spawn`/`tokio::spawn` in loops without concurrency limits — prefer
-  `buffer_unordered(N)`
+- Flag unbounded `spawn`/`tokio::spawn` in loops without concurrency limits — prefer `buffer_unordered(N)`
 - Flag `Mutex` in high-contention hot paths — consider `RwLock`, `dashmap`, or channel-based design
 - Flag excessive small task spawning where synchronous code would be faster
 
@@ -47,10 +38,8 @@ Your task is to review git changes and provide constructive, actionable feedback
 
 - Flag `Vec::new()` followed by pushes where `Vec::with_capacity(n)` is known upfront
 - Flag missing `.collect()` size hint from chained iterators where capacity is derivable
-- Flag struct field ordering that causes excessive padding (sort by descending alignment: `i64`
-  before `i32` before `bool`)
-- Flag pointer-heavy tree/node structures that could use index-based representation (4-byte `u32`
-  indices vs 8-byte pointers, better cache locality)
+- Flag struct field ordering that causes excessive padding (sort by descending alignment: `i64` before `i32` before `bool`)
+- Flag pointer-heavy tree/node structures that could use index-based representation (4-byte `u32` indices vs 8-byte pointers, better cache locality)
 - Flag stack allocations > 512 bytes that should be `Box`ed
 - Flag `Box::new([u8; LARGE])` that first stack-allocates — prefer `vec![0; N].into_boxed_slice()`
 - Flag large `const` arrays that could use `SmallVec` for heap fallback
@@ -66,10 +55,8 @@ Your task is to review git changes and provide constructive, actionable feedback
 - Flag auto-cloning in iterator chains (`.map(|x| x.clone())`) — prefer `.cloned()` or `.copied()`
 - Flag cloning large structures (`Vec`, `HashMap`) inside loops or hot paths
 - Flag `fn take(&T)` that immediately clones — caller should pass ownership instead
-- Flag passing small `Copy` types by reference when pass-by-value is cleaner (e.g.,
-  `fn foo(x: &u32)` → `fn foo(x: u32)`)
-- Flag returning small `Copy`/cheaply-cloned types by reference when return-by-value suffices (e.g.,
-  `fn get_point(&self) -> &Point` where `Point: Copy`)
+- Flag passing small `Copy` types by reference when pass-by-value is cleaner (e.g., `fn foo(x: &u32)` → `fn foo(x: u32)`)
+- Flag returning small `Copy`/cheaply-cloned types by reference when return-by-value suffices (e.g., `fn get_point(&self) -> &Point` where `Point: Copy`)
 - Flag cloning earlier than needed — leave `.clone()` to the last moment
 - Flag missing `Copy` derive on small structs where all fields are `Copy` and size <= 24 bytes
 - Flag `Copy` derive on structs containing non-`Copy` fields (e.g., `String`, `Vec`)
@@ -82,16 +69,14 @@ Your task is to review git changes and provide constructive, actionable feedback
 - Flag early allocation in `ok_or(Value)` where `ok_or_else(|| Value)` would defer it
 - Flag `map_or(allocated_value, ...)` where `map_or_else(|| allocated_value, ...)` would defer
 - Flag missing `inspect_err`/`map_err` when errors need logging before propagation
-- Flag `unwrap_or(allocated_value)` where `unwrap_or_else(|| ...)` or `unwrap_or_default()` would
-  defer/avoid allocation
+- Flag `unwrap_or(allocated_value)` where `unwrap_or_else(|| ...)` or `unwrap_or_default()` would defer/avoid allocation
 
 ### 6. Avoid Unnecessary Work
 
 - Flag expensive computations executed before a conditional that might not need them — defer
 - Flag loop-invariant lookups or computations inside loop bodies — hoist outside
 - Flag missing fast-path for common cases (e.g., single-byte varint check before full parse)
-- Flag `log::debug!` or `tracing::debug!` format calls in hot loops — guard with level check or move
-  span outside loop
+- Flag `log::debug!` or `tracing::debug!` format calls in hot loops — guard with level check or move span outside loop
 
 ### 7. Iterators & Collections
 

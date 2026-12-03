@@ -29,9 +29,7 @@ This script will:
 - **Active Development Skills** (`pi/skills/`):
   - `m10-performance`: Systematic performance optimization techniques
   - `sql-optimization-patterns`: Database query optimization strategies
-- **Inactive Skills** (`docs/unused-skills/`): code-review-excellence, frontend-design,
-  gtk-ui-ux-engineer, karpathy-guidelines, performance-optimization, rust-best-practices,
-  senior-rust-practices, skill-creator
+- **Inactive Skills** (`docs/unused-skills/`): code-review-excellence, frontend-design, gtk-ui-ux-engineer, karpathy-guidelines, performance-optimization, rust-best-practices, senior-rust-practices, skill-creator
 
 ## Documentation
 
@@ -46,14 +44,11 @@ Additional documentation is available in the `docs/` directory:
 
 ### pi Configuration (`pi/`)
 
-`start.sh` copies project `pi/` into your home directory (`~/.pi/agent/`) and removes
-the project copy (prompts/skills follow the template; `settings.json`/`mcp.json`
-are only installed when missing, so re-running keeps your favorites, scoped models, and extra MCP servers):
+`start.sh` copies project `pi/` into your home directory (`~/.pi/agent/`) and removes the project copy (prompts/skills follow the template; `settings.json`/`mcp.json` are only installed when missing, so re-running keeps your favorites, scoped models, and extra MCP servers):
 
 - MCP server connections (`pi/mcp.json`): `rea` (`npx -y rea-agents@latest mcp`) for reverse engineering
 - Prompt templates (`pi/prompts/`) and skills (`pi/skills/`)
-- Extensions from `pi/settings.json` (lean set from `my-lean-pi-setup` plus
-  `@dietrichgebert/ponytail@latest`)
+- Extensions from `pi/settings.json` (lean set from `my-lean-pi-setup` plus `@dietrichgebert/ponytail@latest`)
 
 ### Rust Tooling
 

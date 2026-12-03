@@ -11,32 +11,19 @@ Understanding the trade-offs lets you write faster, smaller and more flexible co
 
 ## 6.1 [Generics](https://doc.rust-lang.org/book/ch10-00-generics.html)
 
-Every programming language has tools for effectively handling the duplication of concepts. In Rust,
-one such tool is generics: abstract stand-ins for concrete types or other properties. We can express
-the behavior of generics or how they relate to other generics without knowing what will be in their
-place when compiling and running the code.
+Every programming language has tools for effectively handling the duplication of concepts. In Rust, one such tool is generics: abstract stand-ins for concrete types or other properties. We can express the behavior of generics or how they relate to other generics without knowing what will be in their place when compiling and running the code.
 
-We use generics to create definitions for items like function signatures or structs, which we can
-then use with many different concrete data types. Let's first look at how to define functions,
-structs, enums, and methods using generics. Generics can also be used to implement Type State
-Pattern and constrain a struct functionality to certain expected types, more on type state on
-[Chapter 7](./chapter_07.md).
+We use generics to create definitions for items like function signatures or structs, which we can then use with many different concrete data types. Let's first look at how to define functions, structs, enums, and methods using generics. Generics can also be used to implement Type State Pattern and constrain a struct functionality to certain expected types, more on type state on [Chapter 7](./chapter_07.md).
 
 [Generics by Examples](https://doc.rust-lang.org/rust-by-example/generics.html).
 
 ### Generics Performance
 
-You might be wondering whether there is a runtime cost when using generic type parameters. The good
-news is that using generic types won't make your program run any slower than it would with concrete
-types. Rust accomplishes this by performing monomorphization of the code using generics at compile
-time. Monomorphization is the process of turning generic code into specific code by filling in the
-concrete types that are used when compiled. The compiler checks for all occurrences of the generic
-parameter and generates code for the concrete types the generic code is called with.
+You might be wondering whether there is a runtime cost when using generic type parameters. The good news is that using generic types won't make your program run any slower than it would with concrete types. Rust accomplishes this by performing monomorphization of the code using generics at compile time. Monomorphization is the process of turning generic code into specific code by filling in the concrete types that are used when compiled. The compiler checks for all occurrences of the generic parameter and generates code for the concrete types the generic code is called with.
 
 ## 6.2 Static Dispatch: `impl Trait` or `<T: Trait>`
 
-A static dispatch is basically a constrained version of a generics, a trait bounded generic, at
-compile-time it is able to check if your generic satisfies the declared traits.
+A static dispatch is basically a constrained version of a generics, a trait bounded generic, at compile-time it is able to check if your generic satisfies the declared traits.
 
 ### ✅ Best when:
 
@@ -62,8 +49,7 @@ This is compiled into **specialized machine code** for each usage, fast and inli
 
 ## 6.3 Dynamic Dispatch: `dyn Trait`
 
-Usually dynamic dispatch is used with some kind of pointer or a reference, like `Box<dyn Trait>`,
-`Arc<dyn Trait>` or `&dyn trait`.
+Usually dynamic dispatch is used with some kind of pointer or a reference, like `Box<dyn Trait>`, `Arc<dyn Trait>` or `&dyn trait`.
 
 ### ✅ Best when:
 
@@ -72,8 +58,7 @@ Usually dynamic dispatch is used with some kind of pointer or a reference, like 
 - You want to **abstract internals behind a stable interface**.
 - You are writing a **plugin-style architecture**.
 
-> ❗ Closer to what you would get in an object oriented language and can have some heavy costs
-> associated to it. Can avoid generic entirely and let you mix types that implement the same traits.
+> ❗ Closer to what you would get in an object oriented language and can have some heavy costs associated to it. Can avoid generic entirely and let you mix types that implement the same traits.
 
 ### 🚚 Example: Heterogeneous collection
 
@@ -116,16 +101,13 @@ fn all_animals_greeting(animals: Vec<Box<dyn Animal>>) {
 
 - Prefer generics/static dispatch when you control the call site and want performance.
 - Use dynamic dispatch when you need abstraction, plugins or mixed types. 🚨 Runtime cost.
-- If you are not sure, start with generics, trait bound them - then use `Box<dyn Trait>` when
-  flexibility outweighs speed.
+- If you are not sure, start with generics, trait bound them - then use `Box<dyn Trait>` when flexibility outweighs speed.
 
 > Favor static dispatch until your trait needs to live behind a pointer.
 
 ## 6.5 Best Practices for Dynamic Dispatch
 
-Dynamic dispatch `Ptr<dyn Trait>` is a powerful tool, but it also has significant performance
-trade-offs. You should only reach for it when **type erasure or runtime polymorphism** are
-essential. It is important to know when you need Trait Objects:
+Dynamic dispatch `Ptr<dyn Trait>` is a powerful tool, but it also has significant performance trade-offs. You should only reach for it when **type erasure or runtime polymorphism** are essential. It is important to know when you need Trait Objects:
 
 ### ✅ Use Dynamic Dispatch When:
 
@@ -153,8 +135,7 @@ fn all_animals_greeting(animals: Vec<Box<dyn Animal>>) {
 - Prefer `&dyn Trait` over `Box<dyn Trait>` when you don't need ownership.
 - Use `Arc<dyn Trait>` for shared access across threads.
 - Don't use `dyn Trait` if the trait has methods that return `Self`.
-- **Avoid boxing too early**. Don't box inside structs unless you are sure it'll be beneficial or is
-  required (recursive).
+- **Avoid boxing too early**. Don't box inside structs unless you are sure it'll be beneficial or is required (recursive).
 
 ```rust
 // ✅ Use generics when possible
