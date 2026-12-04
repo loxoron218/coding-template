@@ -2,5 +2,14 @@
   "markdown": {
     "width": 100,
     "wrap": "never"
+  },
+  "json": {
+    "width": 100
+  },
+  "toml": {
+    "width": 100,
+    "reorderKeys": true,
+    "reorderArrays": true,
+    "reorderInlineTables": true
   }
 }
