@@ -50,6 +50,14 @@ Additional documentation is available in the `docs/` directory:
 - Prompt templates (`pi/prompts/`) and skills (`pi/skills/`)
 - Extensions from `pi/settings.json` (lean set from `my-lean-pi-setup` plus `@dietrichgebert/ponytail@latest`)
 
+### Zed Integration (`zed/`, `.zed/`)
+
+`start.sh` copies the versioned `zed/` sources into every new project and installs the user-wide pieces (same never-overwrite policy as pi `settings.json`/`mcp.json`):
+
+- Project-local `.zed/tasks.json` (always refreshed, verbatim copy): `pi` (interactive bash with `ZED_PI_AUTOSTART=1`) and `linter` (runs the script by its absolute path).
+- `zed/cargo-all-subfolders.sh` (always refreshed, verbatim copy): runs `cargo upgrade && cargo update && cargo collate && cargo clippy --all-targets --all-features && cargo fmt --all` in every `Cargo.toml` dir (maxdepth 3, excluding `target/`).
+- `~/.config/zed/tasks.json` / `~/.config/zed/keymap.json` / `~/.config/zed/cargo-all-subfolders.sh` (only when missing): global tasks plus `ctrl-t` (new center terminal), `ctrl-shift-t` (spawn `pi`), `ctrl-shift-v` (spawn `linter`). Existing files are kept, so customized bindings, extra tasks, or a customized script are never wiped.
+
 ### Rust Tooling
 
 The template includes pre-configured Rust development tools:
@@ -71,6 +79,11 @@ The template includes pre-configured Rust development tools:
 
 ```
 .
+├── .zed/tasks.json                                   # project-local Zed tasks: pi + linter (refreshed by start.sh)
+├── zed/                                              # versioned Zed sources (copied to new projects by start.sh)
+│   ├── tasks.json                                    # canonical tasks (also installed to ~/.config/zed when missing)
+│   ├── keymap.json                                   # ctrl-t / ctrl-shift-t / ctrl-shift-v (installed when missing)
+│   └── cargo-all-subfolders.sh                       # multi-workspace linter (also installed to ~/.config/zed when missing)
 ├── pi/                                               # pi AI assistant configuration (copied to ~/.pi/agent by start.sh)
 │   ├── prompts/                                      # Slash command implementations
 │   │   ├── benchmaxx*.md                             # Iterative Rust benchmarking prompts

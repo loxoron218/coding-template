@@ -30,6 +30,17 @@ mkdir -p .config .cargo
 cp "$TEMP_DIR/.config/nextest.toml" .config/nextest.toml
 cp "$TEMP_DIR/.cargo/config.toml" .cargo/config.toml
 
+# Sync lints from lints.toml to Cargo.toml (idempotent, template is authoritative)
+awk '
+  /^\[lints[\.\]]/ { skip=1; next }
+  /^\[/ { skip=0 }
+  !skip
+' Cargo.toml > Cargo.toml.tmp && mv Cargo.toml.tmp Cargo.toml
+sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' Cargo.toml
+[ -n "$(tail -c1 Cargo.toml)" ] && printf '\n' >> Cargo.toml
+cat lints.toml >> Cargo.toml
+rm -f lints.toml
+
 # Merge pi files to home (user-wide, no project pi/ left behind).
 # prompts/skills follow the template; settings.json/mcp.json are only installed
 # when missing, so re-running never wipes favorites, scoped models, or extra servers.
@@ -41,17 +52,6 @@ cp -r "$TEMP_DIR"/pi/skills/. "$PI_AGENT/skills/"
 [ -f "$PI_AGENT/mcp.json" ] || cp "$TEMP_DIR"/pi/mcp.json "$PI_AGENT/mcp.json"
 rm -rf "$TEMP_DIR"
 rm -rf ./pi ./.pi
-
-# Sync lints from lints.toml to Cargo.toml (idempotent, template is authoritative)
-awk '
-  /^\[lints[\.\]]/ { skip=1; next }
-  /^\[/ { skip=0 }
-  !skip
-' Cargo.toml > Cargo.toml.tmp && mv Cargo.toml.tmp Cargo.toml
-sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' Cargo.toml
-[ -n "$(tail -c1 Cargo.toml)" ] && printf '\n' >> Cargo.toml
-cat lints.toml >> Cargo.toml
-rm -f lints.toml
 
 # User-wide pi wrapper: lean tool selection for sessions, subcommands untouched (idempotent)
 mkdir -p "$HOME/.local/bin"
@@ -69,6 +69,35 @@ case "$1" in
 esac
 EOF
 chmod +x "$HOME/.local/bin/pi"
+
+# Install template zed/ user-wide to $HOME/.config/zed, wire it into
+# ~/.bashrc, and keep the logo out of Zed terminals (all only when missing)
+# (no project-local copies: tasks.json uses absolute paths, and duplicate
+# task labels spawn extra terminals)
+mkdir -p "$HOME/.config/zed"
+[ -f "$HOME/.config/zed/tasks.json" ] || cp "$TEMP_DIR"/zed/tasks.json "$HOME/.config/zed/tasks.json"
+[ -f "$HOME/.config/zed/keymap.json" ] || cp "$TEMP_DIR"/zed/keymap.json "$HOME/.config/zed/keymap.json"
+[ -f "$HOME/.config/zed/cargo-all-subfolders.sh" ] || cp "$TEMP_DIR"/zed/cargo-all-subfolders.sh "$HOME/.config/zed/cargo-all-subfolders.sh"
+[ -f "$HOME/.config/zed/terminal-resolve.sh" ] || cp "$TEMP_DIR"/zed/terminal-resolve.sh "$HOME/.config/zed/terminal-resolve.sh"
+chmod +x "$HOME/.config/zed/cargo-all-subfolders.sh"
+if ! grep -q "coding-template zed-no-logo" "$HOME/.bashrc" 2>/dev/null && ! grep -q 'ZED_TERM:-' "$HOME/.bashrc" 2>/dev/null; then
+  [ -f "$HOME/.bashrc" ] && sed -i -E 's/^([[:space:]]*)fastfetch([[:space:]]*)$/\1# fastfetch\2  # disabled by coding-template zed-no-logo (guarded call below)/' "$HOME/.bashrc"
+  [ -n "$(tail -c1 "$HOME/.bashrc" 2>/dev/null)" ] && printf '\n' >> "$HOME/.bashrc"
+  cat >> "$HOME/.bashrc" <<'EOF'
+# coding-template zed-no-logo: skip the logo inside Zed terminals (missing
+# fastfetch stays silent).
+if command -v fastfetch >/dev/null 2>&1 && [[ -z "${ZED_TERM:-}" && "${TERM_PROGRAM:-}" != "zed" && -z "${ZED_TERM_RESOLVE:-}" && -z "${ZED_PI_AUTOSTART:-}" ]]; then
+  fastfetch
+fi
+EOF
+fi
+if ! grep -q "terminal-resolve.sh" "$HOME/.bashrc" 2>/dev/null; then
+  [ -n "$(tail -c1 "$HOME/.bashrc" 2>/dev/null)" ] && printf '\n' >> "$HOME/.bashrc"
+  cat >> "$HOME/.bashrc" <<'EOF'
+# coding-template zed-terminal-resolver: source Zed terminal project/pi setup (no-op outside Zed terminals)
+[ -r "$HOME/.config/zed/terminal-resolve.sh" ] && . "$HOME/.config/zed/terminal-resolve.sh"
+EOF
+fi
 
 # Removes the script file after completion
 rm "$0"

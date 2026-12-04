@@ -1,0 +1,10 @@
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      "ctrl-t": "workspace::NewCenterTerminal",
+      "ctrl-shift-q": ["task::Spawn", { "task_name": "linter", "reveal_target": "center" }],
+      "ctrl-shift-t": ["task::Spawn", { "task_name": "pi", "reveal_target": "center" }]
+    }
+  }
+]
