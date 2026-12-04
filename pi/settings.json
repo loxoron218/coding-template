@@ -14,6 +14,7 @@
     { "source": "npm:pi-zentui-lean@latest" },
     { "source": "npm:pi-workspace-history-lean@latest" },
     { "source": "npm:pi-system-prompt-lean@latest" },
-    { "source": "npm:pi-deep-research-lean@latest" }
+    { "source": "npm:pi-deep-research-lean@latest" },
+    { "source": "npm:@ravshansbox/pi-prompt-history@latest" }
   ]
 }
