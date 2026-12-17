@@ -1,10 +1,25 @@
 [
   {
+    "context": "Pane",
+    "bindings": {
+      "ctrl-tab": "pane::ActivateNextItem",
+      "ctrl-shift-tab": "pane::ActivatePreviousItem"
+    }
+  },
+  {
     "context": "Workspace",
     "bindings": {
       "ctrl-t": "workspace::NewCenterTerminal",
       "ctrl-shift-q": ["task::Spawn", { "task_name": "linter", "reveal_target": "center" }],
       "ctrl-shift-t": ["task::Spawn", { "task_name": "pi", "reveal_target": "center" }]
+    }
+  },
+  {
+    "context": "Terminal",
+    "bindings": {
+      "ctrl-n": ["terminal::SendKeystroke", "ctrl-n"],
+      "ctrl-shift-n": ["terminal::SendKeystroke", "ctrl-shift-n"],
+      "ctrl-s": ["terminal::SendKeystroke", "ctrl-s"]
     }
   }
 ]
