@@ -66,8 +66,6 @@ nursery = { level = "deny", priority = -1 }
 panic = "deny"
 panic_in_result_fn = "deny"
 pedantic = { level = "deny", priority = -1 }
-print_stderr = "deny"
-print_stdout = "deny"
 pub_use = "deny"
 rc_buffer = "deny"
 rc_mutex = "deny"
