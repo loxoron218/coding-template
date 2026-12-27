@@ -24,11 +24,7 @@ This script will:
 - **Ponytail** (`@dietrichgebert/ponytail@latest`, default `full`): always-on lazy-senior-dev ruleset (`/ponytail lite|full|ultra|off`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-gain`, `/ponytail-debt`). The template `AGENTS.md` carries the same spirit project-side.
 - **Rust Tooling**: Pre-configured clippy, rustfmt, and lints for code quality and formatting
 - **Slash Commands** (`pi/prompts/`):
-  - `uncommitted-review`: General code quality review with focus on maintainability
   - `benchmaxx*`: Iterative Rust benchmarking prompts (pass focus after the command, e.g. `/benchmaxx the dynamic range scanning code`)
-- **Active Development Skills** (`pi/skills/`):
-  - `m10-performance`: Systematic performance optimization techniques
-  - `sql-optimization-patterns`: Database query optimization strategies
 - **Inactive Skills** (`docs/unused-skills/`): code-review-excellence, frontend-design, gtk-ui-ux-engineer, karpathy-guidelines, performance-optimization, rust-best-practices, senior-rust-practices, skill-creator
 
 ## Documentation
@@ -47,7 +43,7 @@ Additional documentation is available in the `docs/` directory:
 `start.sh` copies project `pi/` into your home directory (`~/.pi/agent/`) and removes the project copy (prompts/skills follow the template; `settings.json`/`mcp.json` are only installed when missing, so re-running keeps your favorites, scoped models, and extra MCP servers):
 
 - MCP server connections (`pi/mcp.json`): `rea` (`npx -y rea-agents@latest mcp`) for reverse engineering
-- Prompt templates (`pi/prompts/`) and skills (`pi/skills/`)
+- Prompt templates (`pi/prompts/`)
 - Extensions from `pi/settings.json` (lean set from `my-lean-pi-setup` plus `@dietrichgebert/ponytail@latest`)
 
 ### Zed Integration (`zed/`, `.zed/`)
@@ -86,15 +82,7 @@ The template includes pre-configured Rust development tools:
 │   └── cargo-all-subfolders.sh                       # multi-workspace linter (also installed to ~/.config/zed when missing)
 ├── pi/                                               # pi AI assistant configuration (copied to ~/.pi/agent by start.sh)
 │   ├── prompts/                                      # Slash command implementations
-│   │   ├── benchmaxx*.md                             # Iterative Rust benchmarking prompts
-│   │   └── uncommitted-review.md                     # General code quality review
-│   ├── skills/                                       # Active development skills
-│   │   ├── m10-performance/                          # Performance optimization skill
-│   │   │   ├── patterns/
-│   │   │   │   └── optimization-guide.md
-│   │   │   └── SKILL.md
-│   │   └── sql-optimization-patterns/
-│   │       └── SKILL.md                              # SQL query optimization
+│   │   └── benchmaxx*.md                             # Iterative Rust benchmarking prompts
 │   ├── settings.json                                 # pi extensions
 │   └── mcp.json                                      # MCP servers (rea)
 ├── AGENTS.md                                         # Agent configuration, coding standards and conventions

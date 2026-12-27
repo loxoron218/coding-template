@@ -42,12 +42,11 @@ cat lints.toml >> Cargo.toml
 rm -f lints.toml
 
 # Merge pi files to home (user-wide, no project pi/ left behind).
-# prompts/skills follow the template; settings.json/mcp.json are only installed
+# prompts follow the template; settings.json/mcp.json are only installed
 # when missing, so re-running never wipes favorites, scoped models, or extra servers.
 PI_AGENT="$HOME/.pi/agent"
-mkdir -p "$PI_AGENT/prompts" "$PI_AGENT/skills"
+mkdir -p "$PI_AGENT/prompts"
 cp -r "$TEMP_DIR"/pi/prompts/. "$PI_AGENT/prompts/"
-cp -r "$TEMP_DIR"/pi/skills/. "$PI_AGENT/skills/"
 [ -f "$PI_AGENT/settings.json" ] || cp "$TEMP_DIR"/pi/settings.json "$PI_AGENT/settings.json"
 [ -f "$PI_AGENT/mcp.json" ] || cp "$TEMP_DIR"/pi/mcp.json "$PI_AGENT/mcp.json"
 rm -rf "$TEMP_DIR"
