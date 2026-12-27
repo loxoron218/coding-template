@@ -18,7 +18,7 @@ fi
 cargo install --force cargo-collate
 cargo install cargo-nextest
 cargo install cargo-edit
-cargo install tidy
+cargo install tidy --features cli
 
 # Copy template files from coding-template and merge pi
 # (AGENTS.md is project-specific: keep existing. Everything else reverts to defaults.)

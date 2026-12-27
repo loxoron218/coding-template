@@ -26,7 +26,7 @@ Run before committing:
 ```bash
 cargo collate # project hygiene checks (must pass before committing)
 cargo clippy --fix --allow-dirty --all-targets --all-features && cargo fmt
-tidy up   # format markdown docs
+tidy up   # format project files
 cargo nextest run # all tests must pass before committing
 cargo bench   # benchmarks
 ```
@@ -49,10 +49,6 @@ cargo bench   # benchmarks
 - `src/[domain]/` — [capability/domain description]
 - `tests/` — [integration tests]
 
-## Conventions & workflow
-
-Formatting and lints are enforced by `rustfmt.toml`, `clippy.toml`, and the `[lints.cargo]`, `[lints.clippy]`, `[lints.rust]` tables in `Cargo.toml` (notably `pedantic` and `nursery` denied).
-
 ### 1. Module & File Layout
 
 Group modules by capability/domain. On name collisions, prefer a precise, non-vague synonym; fall back to a capability-prefixed compound (`alias_collect.rs` vs `group_collect.rs`) only when vague synonyms are all that is available.
@@ -73,47 +69,7 @@ Use the first abstraction that fits — never reach lower for convenience:
 4. `Cow<'a, T>`: 0 alloc on borrowed path. Read-heavy, rarely mutated.
 5. `Box<T>`: 1 alloc. Only to transfer large `Send` values across threads.
 
-Keep lock scopes minimal and explicit — short critical sections in `{ ... }` blocks, `drop(lock)` before further work. Do not perform I/O or event dispatch while holding a lock:
-
-```rust
-{
-    let mut state = shared.state.lock();
-    state.current_id = Some(next_id);
-    // ...
-    drop(state);
-}
-```
-
-Traits whose methods run on async tasks declare `Send + Sync + 'static` supertraits and return futures that are themselves `Send`:
-
-```rust
-/// Interface for all persistent storage operations.
-pub trait Storage: Send + Sync + 'static {
-    /// Insert a new track, returning its id.
-    fn insert_track(&self, track: NewTrack) -> impl Future<Output = Result<i64>> + Send;
-}
-```
-
-### 4. Documentation
-
-Function docs require `# Arguments` and `# Returns`, but only where applicable:
-
-```rust
-//! Item processing engine.
-
-/// Loads an item for processing.
-///
-/// # Arguments
-///
-/// * `item_path` - Path to the item file
-///
-/// # Returns
-///
-/// * `Result<Self, ParseError>` - Loaded item or parse error
-pub fn open<P: AsRef<Path>>(path: P) -> Result<Self, ParseError> { ... }
-```
-
-### 5. UI (GTK / Libadwaita, GNOME HIG)
+### 4. UI (GTK / Libadwaita, GNOME HIG)
 
 **Never block the GTK main thread.** Freezes compound — every synchronous main-thread op accumulates over repetitions. Apply all of these:
 
@@ -124,7 +80,7 @@ pub fn open<P: AsRef<Path>>(path: P) -> Result<Self, ParseError> { ... }
 5. Never stale-thread writes; set new state before spawn, workers check id / `is_abandoned()` before cleanup.
 6. Never `yield_now()` spins; `sleep(1 ms)`, `Condvar`, or blocking `recv`.
 
-### 6. Testing & Benchmarking
+### 5. Testing & Benchmarking
 
 - Use `std::env::temp_dir()` with unique per-test subdirectories for test fixtures; for technical tasks use deterministic simulation testing.
 - GTK-main-thread tests import `libadwaita::gtk::{self, test}` so plain `#[test]` (which runs on the main thread) can be used instead of a dedicated `#[gtk::test]` attribute.
